@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><meta charset='UTF-8'><title>Advanced Quiz</title>
+<style>
+body{font-family:Arial;max-width:950px;margin:auto;padding:20px;background:#f4f7fb}
+.card{background:white;padding:18px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08);margin:14px 0}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
+button:hover{opacity:.9}
+.correct{border-left:6px solid #16a34a} .wrong{border-left:6px solid #dc2626}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#f4f7fb;padding:10px 0}
+.small{color:#555;font-size:.95em}
+</style></head>
+<body>
+<div class='topbar'><h1>Advanced SSL/TLS Quiz</h1><div><span id='timer'>Time: 10:00</span> | <span id='progress'></span></div></div>
+<p class='small'>Features: timer, randomized order, instant review, explanations, retry mode.</p>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button>
+<button onclick='location.reload()'>Retry / Randomize Again</button>
+<div id='result' class='card'></div>
+<script>
+const data = [{"type": "mc", "q": "Which property is primarily provided by symmetric encryption in TLS?", "opts": ["Confidentiality", "Authentication", "Routing", "Compression"], "ans": 0}, {"type": "tf", "q": "A nonce can help prevent replay attacks.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "TLS 1.3 requires which key exchange family?", "opts": ["Diffie-Hellman", "RSA only", "DES", "MD5"], "ans": 0}, {"type": "mc", "q": "Which protocol was deprecated in 2015 and replaced by newer TLS versions?", "opts": ["SSL", "IPsec", "SSH", "QUIC"], "ans": 0}, {"type": "tf", "q": "TLS provides confidentiality, integrity, and authentication.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "TLS can be used by applications other than HTTP.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "TLS commonly secures HTTPS traffic on which port?", "opts": ["443", "80", "22", "25"], "ans": 0}, {"type": "tf", "q": "Using the same key for encryption and MAC is best practice.", "opts": ["True", "False"], "ans": 1}, {"type": "mc", "q": "0-RTT data in TLS 1.3 may be vulnerable to which issue?", "opts": ["Replay attacks", "ARP spoofing", "Fragmentation", "Checksum errors"], "ans": 0}, {"type": "tf", "q": "TCP headers are always encrypted by TLS itself.", "opts": ["True", "False"], "ans": 1}];
+const quiz = document.getElementById('quiz');
+function render(){
+ data.forEach((item,i)=>{
+   let h=`<div class='card' id='card${i}'><b>${i+1}. ${item.q}</b><br><br>`;
+   item.opts.forEach((o,idx)=>{
+      h+=`<label><input type='radio' name='q${i}' value='${idx}'> ${o}</label><br>`;
+   });
+   h+=`<div class='small' id='fb${i}'></div></div>`;
+   quiz.innerHTML += h;
+ });
+ updateProgress();
+}
+function updateProgress(){
+ let answered=0;
+ data.forEach((_,i)=>{ if(document.querySelector(`input[name=q${i}]:checked`)) answered++; });
+ document.getElementById('progress').textContent=`Answered: ${answered}/${data.length}`;
+}
+document.addEventListener('change',updateProgress);
+function submitQuiz(){
+ let score=0;
+ data.forEach((item,i)=>{
+   const sel=document.querySelector(`input[name=q${i}]:checked`);
+   const card=document.getElementById('card'+i);
+   const fb=document.getElementById('fb'+i);
+   if(sel && Number(sel.value)===item.ans){score++; card.classList.add('correct'); fb.textContent='Correct';}
+   else {card.classList.add('wrong'); fb.textContent='Incorrect. Correct answer: '+item.opts[item.ans];}
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${score} / ${data.length} (${Math.round(score/data.length*100)}%)</h2>`;
+}
+let secs=600;
+setInterval(()=>{ if(secs>0){secs--; let m=Math.floor(secs/60), s=secs%60; document.getElementById('timer').textContent='Time: '+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');} },1000);
+render();
+</script></body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>quizAuthIntegrity</title>
+<style>
+body{font-family:Arial;max-width:1000px;margin:auto;padding:20px;background:#eef3f8}
+.card{background:white;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#eef3f8;padding:8px 0}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:white;cursor:pointer;margin-right:8px}
+.correct{border-left:6px solid #16a34a} .wrong{border-left:6px solid #dc2626}
+small{color:#555}
+</style></head><body>
+<div class='top'><h1>Quiz: Integrity & Authentication</h1><div><span id='timer'>20:00</span> | <span id='prog'></span></div></div>
+<small>20 Questions • Mixed Multiple Choice + True/False • Randomized Order</small>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button>
+<button onclick='location.reload()'>Retry / Reshuffle</button>
+<div id='result' class='card'></div>
+<script>
+const data=[{"type": "tf", "q": "Anyone with Bob's public key can verify Bob's signature.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "A certificate is typically signed using the:", "opts": ["CA private key", "CA public key", "User public key", "Hash digest"], "ans": 0}, {"type": "mc", "q": "A hash function produces a:", "opts": ["Fixed-size digest", "Variable-size packet", "Public certificate", "Random route"], "ans": 0}, {"type": "mc", "q": "Alice verifies Bob's signature using:", "opts": ["Bob's public key", "Bob's private key", "Her private key", "A nonce"], "ans": 0}, {"type": "mc", "q": "Why are message digests used with signatures?", "opts": ["Public-key encryption of long messages is expensive", "Hashes increase packet size", "They remove need for keys", "They disable authentication"], "ans": 0}, {"type": "tf", "q": "Trudy's pizza prank shows why certification is needed.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Which hash algorithm mentioned computes a 160-bit digest?", "opts": ["SHA-1", "MD5", "RSA", "RC4"], "ans": 0}, {"type": "tf", "q": "MD5 and SHA-1 were both mentioned as hash algorithms.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Who digitally signs a document in the example?", "opts": ["Bob", "Alice", "Trudy", "CA"], "ans": 0}, {"type": "mc", "q": "A digital signature is analogous to what traditional concept?", "opts": ["Hand-written signatures", "TCP checksum", "Firewall rule", "Compression"], "ans": 0}, {"type": "tf", "q": "Different messages can sometimes have the same checksum.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Alice should use Bob's private key to verify his signature.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "A CA helps prevent public-key impersonation attacks.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Which hash algorithm mentioned computes a 128-bit digest?", "opts": ["MD5", "SHA-1", "AES", "DES"], "ans": 0}, {"type": "mc", "q": "What must an entity provide to a CA?", "opts": ["Proof of identity", "Private password only", "MAC address", "Port number"], "ans": 0}, {"type": "mc", "q": "Which attacker impersonates both Alice and Bob?", "opts": ["Trudy", "Bob", "CA", "SHA-1"], "ans": 0}, {"type": "tf", "q": "Certificates bind identities to public keys.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "In a simple digital signature, Bob signs message m using:", "opts": ["His private key", "His public key", "Alice's public key", "CA public key"], "ans": 0}, {"type": "mc", "q": "Alice can obtain Bob's public key from:", "opts": ["Bob's certificate", "TCP header", "DNS cache only", "Random nonce"], "ans": 0}, {"type": "mc", "q": "Which property means Bob cannot deny signing the message?", "opts": ["Non-repudiation", "Fragmentation", "Compression", "Routing"], "ans": 0}, {"type": "tf", "q": "Digital signatures help verify message origin.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Hash functions are many-to-one.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Internet checksum is considered a strong cryptographic hash.", "opts": ["True", "False"], "ans": 1}, {"type": "mc", "q": "Who can bind a public key to an entity?", "opts": ["Certification Authority (CA)", "Router", "Switch", "ISP"], "ans": 0}];
+const quiz=document.getElementById('quiz');
+
+function render(){
+ data.forEach((it,i)=>{
+   let h=`<div class='card' id='c${i}'><b>${i+1}. ${it.q}</b><br><br>`;
+   it.opts.forEach((o,j)=>h+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`);
+   h+=`<div id='f${i}' style='margin-top:8px'></div></div>`;
+   quiz.innerHTML+=h;
+ });
+ updateProg();
+}
+function updateProg(){
+ let a=0;
+ data.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))a++;});
+ document.getElementById('prog').textContent=`Answered: ${a}/${data.length}`;
+}
+document.addEventListener('change', updateProg);
+
+function submitQuiz(){
+ let s=0;
+ data.forEach((it,i)=>{
+   let sel=document.querySelector(`input[name=q${i}]:checked`);
+   let card=document.getElementById('c'+i);
+   let fb=document.getElementById('f'+i);
+   if(sel && Number(sel.value)===it.ans) {
+      s++; card.classList.add('correct'); fb.innerHTML='✅ Correct';
+   } else {
+      card.classList.add('wrong'); fb.innerHTML='❌ Correct answer: '+it.opts[it.ans];
+   }
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${s}/${data.length} (${Math.round(s/data.length*100)}%)</h2>`;
+}
+
+let t=1200;
+setInterval(()=>{
+ if(t>0){
+   t--;
+   let m=Math.floor(t/60), s=t%60;
+   document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ }
+},1000);
+
+render();
+</script></body></html>

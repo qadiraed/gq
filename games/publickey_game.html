@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSA Game Demo</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    text-align: center;
+    padding: 30px;
+}
+.container {
+    background: white;
+    max-width: 700px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+.box {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eef2f7;
+    border-radius: 10px;
+}
+input {
+    padding: 8px;
+    font-size: 16px;
+    width: 80px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 RSA Encryption Game</h1>
+    <p>Send a secret number from Alice to Bob using RSA!</p>
+
+    <div class="box">
+        <h3>Step 1: Bob Generates Keys</h3>
+        <button onclick="generateKeys()">Generate Keys</button>
+        <p id="keys"></p>
+    </div>
+
+    <div class="box">
+        <h3>Step 2: Alice Sends Secret Number</h3>
+        <input type="number" id="message" min="1" max="20" placeholder="1-20">
+        <button onclick="encryptMessage()">Encrypt</button>
+        <p id="cipher"></p>
+    </div>
+
+    <div class="box">
+        <h3>Step 3: Bob Decrypts</h3>
+        <button onclick="decryptMessage()">Decrypt</button>
+        <p id="plain"></p>
+    </div>
+</div>
+
+<script>
+let p = 5, q = 11;
+let n, phi, e = 3, d;
+let encrypted;
+
+function gcd(a,b){
+    while(b != 0){
+        let t = b;
+        b = a % b;
+        a = t;
+    }
+    return a;
+}
+
+function modInverse(e, phi){
+    for(let x=1; x<phi; x++){
+        if((e*x)%phi === 1) return x;
+    }
+}
+
+function modPow(base, exp, mod){
+    let result = 1;
+    base = base % mod;
+    while(exp > 0){
+        if(exp % 2 == 1) result = (result * base) % mod;
+        exp = Math.floor(exp/2);
+        base = (base * base) % mod;
+    }
+    return result;
+}
+
+function generateKeys(){
+    n = p*q;
+    phi = (p-1)*(q-1);
+    d = modInverse(e, phi);
+
+    document.getElementById("keys").innerHTML =
+        `Public Key = (${e}, ${n})<br>Private Key = (${d}, ${n})`;
+}
+
+function encryptMessage(){
+    let msg = parseInt(document.getElementById("message").value);
+    encrypted = modPow(msg, e, n);
+
+    document.getElementById("cipher").innerHTML =
+        `Encrypted Message = ${encrypted}`;
+}
+
+function decryptMessage(){
+    let decrypted = modPow(encrypted, d, n);
+
+    document.getElementById("plain").innerHTML =
+        `Decrypted Message = ${decrypted}`;
+}
+</script>
+
+</body>
+</html>

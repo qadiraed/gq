@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multiplayer Encryption Game</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<style>
+    body {
+        font-family: Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        text-align: center;
+        padding: 40px;
+    }
+    .box {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px auto;
+        max-width: 500px;
+    }
+    input, textarea, button {
+        padding: 10px;
+        margin: 10px;
+        width: 90%;
+    }
+    textarea {
+        height: 80px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🔐 Multiplayer Encryption Challenge</h1>
+
+<!-- Player 1 -->
+<div class="box">
+    <h2>Player 1: Encrypt Message</h2>
+
+    <textarea id="message" placeholder="Enter secret message"></textarea>
+    <input type="password" id="password" placeholder="Enter password">
+
+    <button onclick="encryptMessage()">Encrypt & Share</button>
+
+    <p><strong>Encrypted Output:</strong></p>
+    <textarea id="encryptedOutput" readonly></textarea>
+
+    <p>📋 Copy this and send it to Player 2</p>
+</div>
+
+<!-- Player 2 -->
+<div class="box">
+    <h2>Player 2: Decrypt Message</h2>
+
+    <textarea id="receivedData" placeholder="Paste encrypted message"></textarea>
+    <input type="password" id="guessPassword" placeholder="Guess password">
+
+    <button onclick="decryptMessage()">Decrypt</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+// --- Encrypt ---
+function encryptMessage() {
+    const message = document.getElementById("message").value;
+    const password = document.getElementById("password").value;
+
+    if (!message || !password) {
+        alert("Enter message and password!");
+        return;
+    }
+
+    const encrypted = CryptoJS.AES.encrypt(message, password).toString();
+    document.getElementById("encryptedOutput").value = encrypted;
+}
+
+// --- Decrypt ---
+function decryptMessage() {
+    const data = document.getElementById("receivedData").value;
+    const password = document.getElementById("guessPassword").value;
+    const result = document.getElementById("result");
+
+    try {
+        const bytes = CryptoJS.AES.decrypt(data, password);
+        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+
+        if (decrypted) {
+            result.innerHTML = "✅ Success!<br><strong>" + decrypted + "</strong>";
+        } else {
+            result.textContent = "❌ Wrong password!";
+        }
+    } catch {
+        result.textContent = "❌ Decryption error!";
+    }
+}
+</script>
+
+</body>
+</html>

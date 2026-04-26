@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secure Key Puzzle Game</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<style>
+    body {
+        font-family: Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        text-align: center;
+        padding: 40px;
+    }
+    .box {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+    }
+    input, button {
+        padding: 10px;
+        margin: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🔐 Secure File Unlock</h1>
+
+<div class="box">
+    <p><strong>Encrypted File:</strong></p>
+    <p id="encrypted"></p>
+
+    <input type="password" id="keyInput" placeholder="Enter password">
+    <br>
+    <button onclick="tryDecrypt()">Unlock</button>
+
+    <p id="result"></p>
+
+    <button onclick="getClue()">Get Clue</button>
+    <p id="clue"></p>
+</div>
+
+<script>
+// --- Game Setup ---
+const secretPassword = "apple123";
+const message = "Top secret: The vault opens at midnight.";
+
+// Encrypt using AES
+const encryptedData = CryptoJS.AES.encrypt(message, secretPassword).toString();
+
+document.getElementById("encrypted").textContent = encryptedData;
+
+let attempts = 0;
+
+// --- Game Logic ---
+function tryDecrypt() {
+    const input = document.getElementById("keyInput").value;
+    const result = document.getElementById("result");
+
+    attempts++;
+
+    try {
+        const bytes = CryptoJS.AES.decrypt(encryptedData, input);
+        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+
+        if (decrypted) {
+            result.innerHTML = "✅ Success:<br><strong>" + decrypted + "</strong>";
+        } else {
+            result.textContent = "❌ Wrong password!";
+        }
+    } catch {
+        result.textContent = "❌ Decryption failed!";
+    }
+}
+
+// --- Clues ---
+function getClue() {
+    const clues = [
+        "🍎 Related to a fruit",
+        "🔢 Contains numbers",
+        "🧠 Very common weak password pattern",
+        "📏 Around 8 characters",
+        "👀 Starts with 'apple'"
+    ];
+
+    document.getElementById("clue").textContent =
+        clues[Math.min(attempts, clues.length - 1)];
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure File Transfer Game</title>
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f7fb;
+    text-align:center;
+    padding:30px;
+}
+.container{
+    max-width:850px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+button{
+    padding:10px 18px;
+    margin:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+input[type=file]{
+    margin:15px;
+}
+.box{
+    margin-top:15px;
+    padding:15px;
+    background:#eef3f8;
+    border-radius:10px;
+    text-align:left;
+}
+small{
+    word-break:break-all;
+}
+.good{color:green;font-weight:bold;}
+.bad{color:red;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🔐 Secure File Transfer Demo</h1>
+<p>Select a file, hash it, encrypt with AES, send it, decrypt it, and verify integrity.</p>
+
+<input type="file" id="fileInput"><br>
+
+<button onclick="loadFile()">1️⃣ Load File</button>
+<button onclick="encryptFile()">2️⃣ Encrypt File</button>
+<button onclick="corruptFile()">⚠️ Corrupt Received File</button>
+<button onclick="decryptFile()">3️⃣ Decrypt File</button>
+
+<div class="box">
+<h3>📄 Original File SHA-256</h3>
+<small id="originalHash">Not computed</small>
+</div>
+
+<div class="box">
+<h3>📦 Sent File SHA-256</h3>
+<small id="sentHash">Not sent yet</small>
+</div>
+
+<div class="box">
+<h3>📥 Received File SHA-256</h3>
+<small id="receivedHash">Not received yet</small>
+</div>
+
+<div class="box">
+<h3>✅ Verification Result</h3>
+<div id="result">Waiting...</div>
+</div>
+
+</div>
+
+<script>
+let originalBuffer;
+let encryptedBuffer;
+let receivedBuffer;
+let aesKey;
+let iv;
+let originalHash = "";
+
+async function sha256(buffer){
+    const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+async function loadFile(){
+    const file = document.getElementById("fileInput").files[0];
+    if(!file){
+        alert("Choose a file first.");
+        return;
+    }
+
+    originalBuffer = await file.arrayBuffer();
+    originalHash = await sha256(originalBuffer);
+
+    document.getElementById("originalHash").textContent = originalHash;
+    document.getElementById("result").textContent = "File loaded.";
+}
+
+async function encryptFile(){
+    if(!originalBuffer){
+        alert("Load file first.");
+        return;
+    }
+
+    aesKey = await crypto.subtle.generateKey(
+        {name:"AES-CBC", length:256},
+        true,
+        ["encrypt","decrypt"]
+    );
+
+    iv = crypto.getRandomValues(new Uint8Array(16));
+
+    encryptedBuffer = await crypto.subtle.encrypt(
+        {name:"AES-CBC", iv:iv},
+        aesKey,
+        originalBuffer
+    );
+
+    receivedBuffer = encryptedBuffer.slice(0);
+
+    document.getElementById("sentHash").textContent =
+        await sha256(encryptedBuffer);
+
+    document.getElementById("result").innerHTML =
+        "<span class='good'>Encrypted and Pretended Sent 🚀</span>";
+}
+
+function corruptFile(){
+    if(!receivedBuffer){
+        alert("Encrypt/send file first.");
+        return;
+    }
+
+    let arr = new Uint8Array(receivedBuffer);
+    let pos = Math.floor(arr.length / 2);
+    arr[pos] ^= 255;
+
+    receivedBuffer = arr.buffer;
+
+    document.getElementById("result").innerHTML =
+        "<span class='bad'>Transmission Corrupted ⚠️</span>";
+}
+
+async function decryptFile(){
+    if(!receivedBuffer){
+        alert("No received file.");
+        return;
+    }
+
+    try{
+        const decrypted = await crypto.subtle.decrypt(
+            {name:"AES-CBC", iv:iv},
+            aesKey,
+            receivedBuffer
+        );
+
+        const receivedHash = await sha256(decrypted);
+
+        document.getElementById("receivedHash").textContent = receivedHash;
+
+        if(receivedHash === originalHash){
+            document.getElementById("result").innerHTML =
+                "<span class='good'>✔ Integrity Verified: Hashes Match</span>";
+        }else{
+            document.getElementById("result").innerHTML =
+                "<span class='bad'>✖ Hash Mismatch: File Modified</span>";
+        }
+
+    }catch(e){
+        document.getElementById("receivedHash").textContent =
+            "Unable to decrypt corrupted file";
+
+        document.getElementById("result").innerHTML =
+            "<span class='bad'>✖ Decryption Failed Due to Corruption</span>";
+    }
+}
+</script>
+
+</body>
+</html>

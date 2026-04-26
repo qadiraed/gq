@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>quizPublicKeyCrypto</title>
+<style>
+body{font-family:Arial;max-width:1000px;margin:auto;padding:20px;background:#eef3f8}
+.card{background:#fff;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#eef3f8;padding:8px 0}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px}
+.correct{border-left:6px solid #16a34a} .wrong{border-left:6px solid #dc2626}
+small{color:#555}
+</style></head><body>
+<div class='top'><h1>Quiz: Public Key Cryptography</h1><div><span id='timer'>20:00</span> | <span id='prog'></span></div></div>
+<small>20 Questions • Multiple Choice + True/False • Randomized Order</small>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button>
+<button onclick='location.reload()'>Retry / Reshuffle</button>
+<div id='result' class='card'></div>
+<script>
+const data=[{"type": "mc", "q": "To decrypt ciphertext c in RSA, compute:", "opts": ["m = c^d mod n", "m = c^e mod n", "m = n^d mod c", "m = d^c mod n"], "ans": 0}, {"type": "tf", "q": "Modular arithmetic is important in RSA.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "After exchanging KS with RSA, Alice and Bob typically use:", "opts": ["Symmetric encryption", "Only hashing", "Only public keys", "No encryption"], "ans": 0}, {"type": "tf", "q": "Messages can be represented as numbers for RSA processing.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Why is RSA considered secure in principle?", "opts": ["Factoring large numbers is hard", "Addition is hard", "Hashing is impossible", "TCP is encrypted"], "ans": 0}, {"type": "mc", "q": "The RSA public key is:", "opts": ["(n,e)", "(n,d)", "(p,q)", "(e,d)"], "ans": 0}, {"type": "mc", "q": "In public key cryptography, the encryption key is typically:", "opts": ["Public and known to all", "Secret and private", "Stored only in routers", "Same as session IV"], "ans": 0}, {"type": "tf", "q": "Knowing the public key should make computing the private key easy.", "opts": ["True", "False"], "ans": 1}, {"type": "mc", "q": "What is z often computed as in the slides?", "opts": ["(p-1)(q-1)", "p+q", "pq+1", "2p+2q"], "ans": 0}, {"type": "mc", "q": "Public key cryptography differs from symmetric cryptography because users do not need to share a:", "opts": ["Secret key beforehand", "Certificate", "Hash value", "Router"], "ans": 0}, {"type": "tf", "q": "Factoring a large n into p and q is central to attacking RSA.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Who should know Bob's private key?", "opts": ["Only Bob", "Everyone", "Only Alice", "The CA"], "ans": 0}, {"type": "tf", "q": "Session keys are commonly symmetric keys.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Public key cryptography always requires a shared secret in advance.", "opts": ["True", "False"], "ans": 1}, {"type": "mc", "q": "What is n in RSA key generation?", "opts": ["p \u00d7 q", "p + q", "p - q", "p / q"], "ans": 0}, {"type": "mc", "q": "Why are session keys used with RSA in practice?", "opts": ["RSA is computationally intensive", "RSA cannot encrypt anything", "RSA has no keys", "RSA breaks hashes"], "ans": 0}, {"type": "tf", "q": "Bob's public key can be used by others to encrypt messages to Bob.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "RSA stands for:", "opts": ["Rivest, Shamir, Adelson", "Random Secure Algorithm", "Routing Security Access", "Rivest Secure AES"], "ans": 0}, {"type": "mc", "q": "DES was noted as approximately how much faster than RSA?", "opts": ["At least 100 times", "2 times", "10 times", "1000 times"], "ans": 0}, {"type": "mc", "q": "To encrypt message m in RSA, compute:", "opts": ["c = m^e mod n", "c = m^d mod n", "c = n^m mod e", "c = e^n mod m"], "ans": 0}, {"type": "tf", "q": "Public key systems use a public key and a private key.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "The RSA private key is:", "opts": ["(n,d)", "(n,e)", "(p,e)", "(q,d)"], "ans": 0}, {"type": "tf", "q": "RSA is usually faster than DES for bulk data encryption.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "In RSA, applying the matching private/public operations recovers the message.", "opts": ["True", "False"], "ans": 0}];
+const quiz=document.getElementById('quiz');
+function render(){
+ data.forEach((it,i)=>{
+   let h=`<div class='card' id='c${i}'><b>${i+1}. ${it.q}</b><br><br>`;
+   it.opts.forEach((o,j)=>h+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`);
+   h+=`<div id='f${i}' style='margin-top:8px'></div></div>`;
+   quiz.innerHTML+=h;
+ });
+ upd();
+}
+function upd(){
+ let a=0; data.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))a++;});
+ document.getElementById('prog').textContent=`Answered: ${a}/${data.length}`;
+}
+document.addEventListener('change',upd);
+function submitQuiz(){
+ let s=0;
+ data.forEach((it,i)=>{
+   let sel=document.querySelector(`input[name=q${i}]:checked`);
+   let card=document.getElementById('c'+i), fb=document.getElementById('f'+i);
+   if(sel && Number(sel.value)===it.ans){s++; card.classList.add('correct'); fb.innerHTML='✅ Correct';}
+   else {card.classList.add('wrong'); fb.innerHTML='❌ Correct answer: '+it.opts[it.ans];}
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${s}/${data.length} (${Math.round(s/data.length*100)}%)</h2>`;
+}
+let t=1200;
+setInterval(()=>{if(t>0){t--;let m=Math.floor(t/60),s=t%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}},1000);
+render();
+</script></body></html>

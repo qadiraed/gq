@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Symmetric Key Puzzle Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #eee;
+        text-align: center;
+        padding: 40px;
+    }
+    input, button {
+        padding: 10px;
+        font-size: 16px;
+        margin: 10px;
+    }
+    .box {
+        background: #222;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        margin-top: 20px;
+    }
+    .clue {
+        color: #9acd32;
+    }
+</style>
+</head>
+<body>
+
+<h1>🔐 Key Unlock Game</h1>
+
+<div class="box">
+    <p><strong>Encrypted File:</strong></p>
+    <p id="encrypted"></p>
+
+    <input type="text" id="keyInput" placeholder="Enter 5-letter key" maxlength="5">
+    <br>
+    <button onclick="checkKey()">Unlock</button>
+
+    <p id="result"></p>
+
+    <hr>
+
+    <button onclick="getClue()">Get Clue</button>
+    <p class="clue" id="clue"></p>
+</div>
+
+<script>
+// --- Cipher Logic ---
+const alphabet = "abcdefghijklmnopqrstuvwxyz";
+
+function createCipherAlphabet(key) {
+    key = key.toLowerCase();
+    let uniqueKey = "";
+
+    for (let char of key) {
+        if (!uniqueKey.includes(char)) {
+            uniqueKey += char;
+        }
+    }
+
+    let remaining = "";
+    for (let char of alphabet) {
+        if (!uniqueKey.includes(char)) {
+            remaining += char;
+        }
+    }
+
+    return uniqueKey + remaining;
+}
+
+function encrypt(message, key) {
+    let cipher = createCipherAlphabet(key);
+    let result = "";
+
+    for (let char of message.toLowerCase()) {
+        let index = alphabet.indexOf(char);
+        result += index !== -1 ? cipher[index] : char;
+    }
+
+    return result;
+}
+
+function decrypt(ciphertext, key) {
+    let cipher = createCipherAlphabet(key);
+    let result = "";
+
+    for (let char of ciphertext) {
+        let index = cipher.indexOf(char);
+        result += index !== -1 ? alphabet[index] : char;
+    }
+
+    return result;
+}
+
+// --- Game Setup ---
+const secretKey = "apple";
+const message = "you found the secret file";
+const encryptedMessage = encrypt(message, secretKey);
+
+document.getElementById("encrypted").textContent = encryptedMessage;
+
+// --- Game Logic ---
+let attempts = 0;
+
+function checkKey() {
+    const input = document.getElementById("keyInput").value.toLowerCase();
+    const result = document.getElementById("result");
+
+    attempts++;
+
+    if (input.length !== 5) {
+        result.textContent = "❌ Key must be 5 letters!";
+        return;
+    }
+
+    if (input === secretKey) {
+        const decrypted = decrypt(encryptedMessage, input);
+        result.innerHTML = "✅ Success! Decrypted message:<br><strong>" + decrypted + "</strong>";
+    } else {
+        result.textContent = "❌ Wrong key! Attempts: " + attempts;
+    }
+}
+
+// --- Clue System ---
+function getClue() {
+    const clueBox = document.getElementById("clue");
+
+    const clues = [
+        "🍎 It's a common fruit...",
+        "🔁 It has repeating letters",
+        "🅰️ Starts with 'a'",
+        "📏 5 letters long",
+        "👀 You might eat it daily"
+    ];
+
+    clueBox.textContent = clues[Math.min(attempts, clues.length - 1)];
+}
+</script>
+
+</body>
+</html>

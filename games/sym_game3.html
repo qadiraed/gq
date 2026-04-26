@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Level Encryption Game</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<style>
+    body {
+        font-family: Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        text-align: center;
+        padding: 40px;
+    }
+    .box {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        max-width: 500px;
+    }
+    input, button {
+        padding: 10px;
+        margin: 10px;
+        width: 80%;
+    }
+</style>
+</head>
+<body>
+
+<h1>🔐 Encryption Challenge (5 Levels)</h1>
+
+<div class="box">
+    <p><strong>Level:</strong> <span id="level"></span>/5</p>
+
+    <p><strong>Encrypted Message:</strong></p>
+    <p id="encrypted"></p>
+
+    <input type="password" id="keyInput" placeholder="Enter password">
+    <br>
+    <button onclick="tryDecrypt()">Unlock</button>
+
+    <p id="result"></p>
+
+    <button onclick="getClue()">Get Clue</button>
+    <p id="clue"></p>
+</div>
+
+<script>
+// --- Levels ---
+const levels = [
+    {
+        message: "The treasure is buried under the oak tree.",
+        password: "apple123",
+        clues: [
+            "🍎 A fruit",
+            "🔢 Ends with numbers",
+            "👀 Starts with 'apple'"
+        ]
+    },
+    {
+        message: "The password for the vault is hidden in plain sight.",
+        password: "shadow",
+        clues: [
+            "🌑 Dark and follows you",
+            "👤 Always with you in light",
+            "6 letters"
+        ]
+    },
+    {
+        message: "Meet at the secret location at dawn.",
+        password: "sunrise",
+        clues: [
+            "🌅 Happens every morning",
+            "☀️ Opposite of sunset",
+            "7 letters"
+        ]
+    },
+    {
+        message: "The code changes every hour.",
+        password: "clock",
+        clues: [
+            "⏰ Tells time",
+            "🕒 Found on walls",
+            "5 letters"
+        ]
+    },
+    {
+        message: "Final key unlocks the system core.",
+        password: "masterkey",
+        clues: [
+            "🔑 Opens everything",
+            "👑 Think control",
+            "9 letters"
+        ]
+    }
+];
+
+let currentLevel = 0;
+let attempts = 0;
+let encryptedData = "";
+
+// --- Initialize Level ---
+function loadLevel() {
+    const level = levels[currentLevel];
+
+    encryptedData = CryptoJS.AES.encrypt(level.message, level.password).toString();
+
+    document.getElementById("level").textContent = currentLevel + 1;
+    document.getElementById("encrypted").textContent = encryptedData;
+    document.getElementById("result").textContent = "";
+    document.getElementById("clue").textContent = "";
+    document.getElementById("keyInput").value = "";
+
+    attempts = 0;
+}
+
+// --- Try Decrypt ---
+function tryDecrypt() {
+    const input = document.getElementById("keyInput").value;
+    const result = document.getElementById("result");
+
+    attempts++;
+
+    try {
+        const bytes = CryptoJS.AES.decrypt(encryptedData, input);
+        const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+
+        if (decrypted) {
+            result.innerHTML = "✅ Correct!<br><strong>" + decrypted + "</strong>";
+
+            setTimeout(() => {
+                currentLevel++;
+                if (currentLevel < levels.length) {
+                    loadLevel();
+                } else {
+                    document.body.innerHTML = "<h1>🎉 You completed all levels!</h1>";
+                }
+            }, 2000);
+
+        } else {
+            result.textContent = "❌ Wrong password!";
+        }
+    } catch {
+        result.textContent = "❌ Error decrypting!";
+    }
+}
+
+// --- Clues ---
+function getClue() {
+    const level = levels[currentLevel];
+    const clueBox = document.getElementById("clue");
+
+    const index = Math.min(attempts, level.clues.length - 1);
+    clueBox.textContent = level.clues[index];
+}
+
+// --- Start Game ---
+loadLevel();
+</script>
+
+</body>
+</html>

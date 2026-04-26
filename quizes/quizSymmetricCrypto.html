@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title> Symmetric Cryptography</title>
+<style>
+body{font-family:Arial;max-width:1000px;margin:auto;padding:20px;background:#eef3f8}
+.card{background:#fff;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#eef3f8;padding:8px 0}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px}
+.correct{border-left:6px solid #16a34a} .wrong{border-left:6px solid #dc2626}
+small{color:#555}
+</style></head><body>
+<div class='top'><h1>Quiz: Symmetric Cryptography</h1><div><span id='timer'>20:00</span> | <span id='prog'></span></div></div>
+<small>20 Questions • Multiple Choice + True/False • Randomized Order</small>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button>
+<button onclick='location.reload()'>Retry / Reshuffle</button>
+<div id='result' class='card'></div>
+<script>
+const data=[{"type": "mc", "q": "CBC mode helps when:", "opts": ["Repeated blocks appear", "Packets are lost", "Keys expire", "Routers fail"], "ans": 0}, {"type": "tf", "q": "3DES uses three different keys in the example material.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Brute force means trying all possible keys.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Which method improves DES security by encrypting three times?", "opts": ["3DES", "2DES", "RSA", "SHA-1"], "ans": 0}, {"type": "tf", "q": "A monoalphabetic cipher always uses multiple rotating mappings.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "DES was replaced by AES in 2001.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Which attack gives Trudy matching plaintext and ciphertext?", "opts": ["Known-plaintext attack", "Ciphertext-only attack", "ARP attack", "Flooding attack"], "ans": 0}, {"type": "mc", "q": "If KA equals KB, the encryption system is:", "opts": ["Symmetric key encryption", "Public key encryption", "Hashing only", "Digital signature"], "ans": 0}, {"type": "tf", "q": "AES is generally stronger than DES.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "AES replaced which older standard?", "opts": ["DES", "RSA", "MD5", "TLS"], "ans": 0}, {"type": "mc", "q": "AES supports which key lengths?", "opts": ["128, 192, or 256 bits", "56 only", "64 and 128 only", "160 only"], "ans": 0}, {"type": "mc", "q": "Which attack lets Trudy request ciphertext for selected plaintext?", "opts": ["Chosen-plaintext attack", "Brute force only", "DNS attack", "Session hijack"], "ans": 0}, {"type": "mc", "q": "DES stands for:", "opts": ["Data Encryption Standard", "Digital Encoding System", "Data Exchange Standard", "Dual Encryption Scheme"], "ans": 0}, {"type": "tf", "q": "AES with a larger keyspace resists brute force better than DES.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Public key encryption always uses identical keys.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "Statistical analysis can be used to break some ciphers.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "DES is classified as a:", "opts": ["Block cipher", "Hash function", "Public key algorithm", "Routing protocol"], "ans": 0}, {"type": "mc", "q": "In symmetric cryptography, Alice and Bob share the same:", "opts": ["Secret key", "Certificate", "Router", "Checksum"], "ans": 0}, {"type": "mc", "q": "A monoalphabetic cipher substitutes:", "opts": ["One letter for another", "Packets for frames", "Keys for hashes", "Ports for IPs"], "ans": 0}, {"type": "mc", "q": "Which attack assumes Trudy only has ciphertext?", "opts": ["Ciphertext-only attack", "Chosen-plaintext attack", "Replay attack", "MITM only"], "ans": 0}, {"type": "tf", "q": "Chosen-plaintext attacks were mentioned in relation to 802.11.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "AES processes data in blocks of:", "opts": ["128 bits", "56 bits", "64 bits", "32 bits"], "ans": 0}, {"type": "mc", "q": "DES uses what key size?", "opts": ["56-bit", "128-bit", "160-bit", "256-bit"], "ans": 0}, {"type": "tf", "q": "Symmetric encryption uses the same key for encryption and decryption.", "opts": ["True", "False"], "ans": 0}];
+const quiz=document.getElementById('quiz');
+function render(){
+ data.forEach((it,i)=>{
+   let h=`<div class='card' id='c${i}'><b>${i+1}. ${it.q}</b><br><br>`;
+   it.opts.forEach((o,j)=>h+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`);
+   h+=`<div id='f${i}' style='margin-top:8px'></div></div>`;
+   quiz.innerHTML+=h;
+ });
+ upd();
+}
+function upd(){
+ let a=0; data.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))a++;});
+ document.getElementById('prog').textContent=`Answered: ${a}/${data.length}`;
+}
+document.addEventListener('change',upd);
+function submitQuiz(){
+ let s=0;
+ data.forEach((it,i)=>{
+   let sel=document.querySelector(`input[name=q${i}]:checked`);
+   let card=document.getElementById('c'+i), fb=document.getElementById('f'+i);
+   if(sel && Number(sel.value)===it.ans){s++; card.classList.add('correct'); fb.innerHTML='✅ Correct';}
+   else {card.classList.add('wrong'); fb.innerHTML='❌ Correct answer: '+it.opts[it.ans];}
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${s}/${data.length} (${Math.round(s/data.length*100)}%)</h2>`;
+}
+let t=1200;
+setInterval(()=>{if(t>0){t--;let m=Math.floor(t/60),s=t%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}},1000);
+render();
+</script></body></html>

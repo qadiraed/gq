@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>quizTLS_pr2</title>
+<style>
+body{font-family:Arial;max-width:1050px;margin:auto;padding:20px;background:#eef3f8}
+.card{background:#fff;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#eef3f8;padding:8px 0;z-index:10}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px}
+.correct{border-left:6px solid #16a34a} .wrong{border-left:6px solid #dc2626}
+small{color:#555}
+</style></head><body>
+<div class='top'><h1>Quiz: SSL / TLS</h1><div><span id='timer'>30:00</span> | <span id='prog'></span></div></div>
+<small>25 Questions • Multiple Choice + True/False • Randomized Order</small>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button>
+<button onclick='location.reload()'>Retry / Reshuffle</button>
+<div id='result' class='card'></div>
+<script>
+const data=[{"type": "mc", "q": "TLS 1.3 0-RTT data is vulnerable to:", "opts": ["Replay attacks", "Cable cuts", "Power loss", "DNS poisoning"], "ans": 0}, {"type": "mc", "q": "Which key protects client-to-server data in toy TLS?", "opts": ["Kc", "Ks", "Mc", "Ms"], "ans": 0}, {"type": "tf", "q": "TCP headers are fully encrypted by TLS itself.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "0-RTT can be acceptable for some GET requests.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "TLS provides confidentiality mainly through:", "opts": ["Symmetric encryption", "Routing tables", "Compression", "Firewalls"], "ans": 0}, {"type": "tf", "q": "Server certificates help authenticate the server.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Handshake messages can negotiate supported algorithms.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "TLS 1.3 was introduced in the slides as RFC from:", "opts": ["2018", "2008", "2015", "1998"], "ans": 0}, {"type": "tf", "q": "TLS can be used by applications other than HTTP.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "A cipher suite contains algorithms for:", "opts": ["Key exchange, encryption, MAC/signature", "Only routing", "Only compression", "Only storage"], "ans": 0}, {"type": "mc", "q": "TLS 1.3 requires which key exchange family?", "opts": ["Diffie-Hellman", "RSA only", "DES", "MD5"], "ans": 0}, {"type": "tf", "q": "SSL/TLS sits above the transport layer in the slides.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "TLS 1.3 supports approximately how many cipher suite choices in the slides?", "opts": ["5", "37", "56", "128"], "ans": 0}, {"type": "mc", "q": "TLS commonly secures HTTPS traffic on which port?", "opts": ["443", "80", "22", "25"], "ans": 0}, {"type": "mc", "q": "Which key is MAC key for client-to-server data?", "opts": ["Mc", "Ms", "Kc", "Ks"], "ans": 0}, {"type": "mc", "q": "TLS provides integrity mainly through:", "opts": ["Cryptographic hashing", "IP addressing", "DNS", "Caching"], "ans": 0}, {"type": "mc", "q": "What attack is reduced by including sequence numbers in MACs?", "opts": ["Replay/reordering", "Phishing", "Spam", "Overflow"], "ans": 0}, {"type": "mc", "q": "TLS provides authentication mainly through:", "opts": ["Public key cryptography", "ARP", "NAT", "CRC only"], "ans": 0}, {"type": "tf", "q": "Using the same key for encryption and MAC is ideal practice.", "opts": ["True", "False"], "ans": 1}, {"type": "tf", "q": "TLS records can be processed as they arrive.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "SSL was deprecated in:", "opts": ["2015", "2001", "2018", "1993"], "ans": 0}, {"type": "mc", "q": "In toy TLS close records, type 1 indicates:", "opts": ["Connection close", "Normal data", "Hash error", "Key refresh"], "ans": 0}, {"type": "mc", "q": "HTTP/3 commonly runs over:", "opts": ["QUIC over UDP", "TLS over ICMP", "FTP over TCP", "SMTP over UDP"], "ans": 0}, {"type": "mc", "q": "A nonce helps prevent:", "opts": ["Replay attacks", "Compression", "Routing loops", "Fragmentation"], "ans": 0}, {"type": "mc", "q": "Why are records used instead of one long encrypted stream?", "opts": ["Per-record integrity and processing", "To disable MACs", "To remove keys", "To replace TCP"], "ans": 0}];
+const quiz=document.getElementById('quiz');
+
+function render(){
+ data.forEach((it,i)=>{
+   let h=`<div class='card' id='c${i}'><b>${i+1}. ${it.q}</b><br><br>`;
+   it.opts.forEach((o,j)=>h+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`);
+   h+=`<div id='f${i}' style='margin-top:8px'></div></div>`;
+   quiz.innerHTML+=h;
+ });
+ updateProg();
+}
+function updateProg(){
+ let a=0;
+ data.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))a++;});
+ document.getElementById('prog').textContent=`Answered: ${a}/${data.length}`;
+}
+document.addEventListener('change',updateProg);
+
+function submitQuiz(){
+ let s=0;
+ data.forEach((it,i)=>{
+   let sel=document.querySelector(`input[name=q${i}]:checked`);
+   let card=document.getElementById('c'+i), fb=document.getElementById('f'+i);
+   if(sel && Number(sel.value)===it.ans){s++; card.classList.add('correct'); fb.innerHTML='✅ Correct';}
+   else {card.classList.add('wrong'); fb.innerHTML='❌ Correct answer: '+it.opts[it.ans];}
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${s}/${data.length} (${Math.round(s/data.length*100)}%)</h2>`;
+}
+
+let t=1800;
+setInterval(()=>{
+ if(t>0){
+   t--;
+   let m=Math.floor(t/60), s=t%60;
+   document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ }
+},1000);
+
+render();
+</script></body></html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure File Transfer Game</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f6fa;
+    text-align:center;
+    padding:30px;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+button{
+    padding:10px 18px;
+    margin:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+input[type=file]{
+    margin:15px;
+}
+.box{
+    background:#eef3f8;
+    padding:15px;
+    margin-top:15px;
+    border-radius:10px;
+    text-align:left;
+}
+.success{
+    color:green;
+    font-weight:bold;
+}
+.fail{
+    color:red;
+    font-weight:bold;
+}
+small{
+    word-break:break-all;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 Secure File Transfer Demo</h1>
+    <p>Select a file, hash it, encrypt it with AES, send it, decrypt it, and verify integrity.</p>
+
+    <input type="file" id="fileInput"><br>
+
+    <button onclick="showOriginalHash()">1️⃣ Show Original Hash</button>
+    <button onclick="encryptFile()">2️⃣ Encrypt File</button>
+    <button onclick="decryptFile()">3️⃣ Decrypt File</button>
+
+    <div class="box">
+        <h3>📄 Original File Hash</h3>
+        <small id="originalHash">Not computed</small>
+    </div>
+
+    <div class="box">
+        <h3>📦 Sent Encrypted File</h3>
+        <small id="encryptedStatus">Not encrypted</small>
+    </div>
+
+    <div class="box">
+        <h3>📥 Received File Hash</h3>
+        <small id="receivedHash">Not decrypted</small>
+    </div>
+
+    <div class="box">
+        <h3>✅ Integrity Check</h3>
+        <div id="result">Waiting...</div>
+    </div>
+</div>
+
+<script>
+let originalBuffer;
+let encryptedBuffer;
+let decryptedBuffer;
+let aesKey;
+let iv;
+let originalHashValue = "";
+
+async function getFileBuffer() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) {
+        alert("Please choose a file.");
+        return null;
+    }
+    return await file.arrayBuffer();
+}
+
+async function sha256(buffer) {
+    const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function showOriginalHash() {
+    originalBuffer = await getFileBuffer();
+    if (!originalBuffer) return;
+
+    originalHashValue = await sha256(originalBuffer);
+    document.getElementById("originalHash").textContent = originalHashValue;
+}
+
+async function encryptFile() {
+    if (!originalBuffer) {
+        originalBuffer = await getFileBuffer();
+        if (!originalBuffer) return;
+    }
+
+    aesKey = await crypto.subtle.generateKey(
+        { name: "AES-CBC", length: 256 },
+        true,
+        ["encrypt", "decrypt"]
+    );
+
+    iv = crypto.getRandomValues(new Uint8Array(16));
+
+    encryptedBuffer = await crypto.subtle.encrypt(
+        { name: "AES-CBC", iv: iv },
+        aesKey,
+        originalBuffer
+    );
+
+    document.getElementById("encryptedStatus").innerHTML =
+        "Encrypted and <b>pretended sent</b> successfully 🚀";
+}
+
+async function decryptFile() {
+    if (!encryptedBuffer) {
+        alert("Encrypt the file first.");
+        return;
+    }
+
+    decryptedBuffer = await crypto.subtle.decrypt(
+        { name: "AES-CBC", iv: iv },
+        aesKey,
+        encryptedBuffer
+    );
+
+    const receivedHash = await sha256(decryptedBuffer);
+
+    document.getElementById("receivedHash").textContent = receivedHash;
+
+    if (receivedHash === originalHashValue) {
+        document.getElementById("result").innerHTML =
+            '<span class="success">✔ File Integrity Verified! Hashes Match.</span>';
+    } else {
+        document.getElementById("result").innerHTML =
+            '<span class="fail">✖ File Corrupted! Hashes Do Not Match.</span>';
+    }
+}
+</script>
+
+</body>
+</html>

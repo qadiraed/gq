@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>quiz1</title>
+<style>
+body{font-family:Arial;max-width:960px;margin:auto;padding:20px;background:#eef2f7}
+.card{background:#fff;padding:18px;margin:14px 0;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;position:sticky;top:0;background:#eef2f7;padding:8px 0}
+button{padding:10px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px}
+.correct{border-left:6px solid green} .wrong{border-left:6px solid red}
+small{color:#555}
+</style></head><body>
+<div class='top'><h1>Quiz 1: Securing Email</h1><div><span id='timer'>10:00</span> | <span id='prog'></span></div></div>
+<small>Multiple Choice + True/False | Randomized order | Instant feedback</small>
+<div id='quiz'></div>
+<button onclick='submitQuiz()'>Submit Quiz</button><button onclick='location.reload()'>Retry / Reshuffle</button>
+<div id='result' class='card'></div>
+<script>
+const data=[{"type": "tf", "q": "Hash comparison can help verify message integrity.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Digital signatures can help provide message integrity.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "Bob's public key can be used by Alice to protect the session key.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Which combination best represents secrecy + authentication?", "opts": ["Alice's private key, Bob's public key, new symmetric key", "Two public keys only", "One shared password", "Router keys"], "ans": 0}, {"type": "tf", "q": "Secure email can combine confidentiality and authentication.", "opts": ["True", "False"], "ans": 0}, {"type": "tf", "q": "The symmetric key KS is mainly used for efficiency.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "What does Alice generate to efficiently encrypt an email message?", "opts": ["A random symmetric private key KS", "Bob's private key", "A firewall rule", "A TCP port"], "ans": 0}, {"type": "tf", "q": "Alice should encrypt KS with her own public key for Bob to read it.", "opts": ["True", "False"], "ans": 1}, {"type": "mc", "q": "What can Alice use to provide sender authentication and message integrity?", "opts": ["A digital signature", "Only compression", "Only routing", "Only checksum"], "ans": 0}, {"type": "tf", "q": "Bob uses his private key to decrypt and recover KS.", "opts": ["True", "False"], "ans": 0}, {"type": "mc", "q": "Why is the message encrypted with KS first?", "opts": ["For efficiency", "To avoid hashing", "To disable signatures", "To compress data"], "ans": 0}, {"type": "mc", "q": "To provide secrecy and authentication together, Alice uses how many keys?", "opts": ["Three keys", "One key", "Two keys", "Four keys"], "ans": 0}, {"type": "mc", "q": "Which key encrypts KS before sending to Bob?", "opts": ["Bob's public key", "Alice's private key", "Bob's private key", "Session MAC key"], "ans": 0}, {"type": "mc", "q": "What is sent when Alice signs a message?", "opts": ["The message and digital signature", "Only ciphertext", "Only hash", "Only Bob's certificate"], "ans": 0}, {"type": "mc", "q": "What does Bob use first to recover KS?", "opts": ["His private key", "Alice's public key", "The hash function", "A nonce"], "ans": 0}, {"type": "tf", "q": "Only asymmetric encryption is always used for the whole message body.", "opts": ["True", "False"], "ans": 1}];
+const quiz=document.getElementById('quiz');
+function render(){
+ data.forEach((it,i)=>{
+   let h=`<div class='card' id='c${i}'><b>${i+1}. ${it.q}</b><br><br>`;
+   it.opts.forEach((o,j)=> h+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`);
+   h+=`<div id='f${i}'></div></div>`;
+   quiz.innerHTML+=h;
+ });
+ upd();
+}
+function upd(){
+ let a=0; data.forEach((_,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))a++;});
+ document.getElementById('prog').textContent=`Answered: ${a}/${data.length}`;
+}
+document.addEventListener('change',upd);
+function submitQuiz(){
+ let s=0;
+ data.forEach((it,i)=>{
+   let sel=document.querySelector(`input[name=q${i}]:checked`);
+   let card=document.getElementById('c'+i), fb=document.getElementById('f'+i);
+   if(sel && Number(sel.value)===it.ans){s++; card.classList.add('correct'); fb.innerHTML='✅ Correct';}
+   else {card.classList.add('wrong'); fb.innerHTML='❌ Correct answer: '+it.opts[it.ans];}
+ });
+ document.getElementById('result').innerHTML=`<h2>Score: ${s}/${data.length} (${Math.round(s/data.length*100)}%)</h2>`;
+}
+let t=600;
+setInterval(()=>{if(t>0){t--;let m=Math.floor(t/60),s=t%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}},1000);
+render();
+</script></body></html>
